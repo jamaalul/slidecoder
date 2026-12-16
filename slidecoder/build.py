@@ -9,6 +9,7 @@ from .assemble import assemble
 from .config import CONFIG_NAME, Project
 from .render import make_env, render_slide
 from .slides import Slide, load_slides
+from .inline import inline_assets
 
 
 def render_sections(project: Project, slides: list[Slide], env) -> str:
@@ -39,6 +40,7 @@ def build_project(project: Project) -> Path:
     warn_if_unpinned(project)
 
     html = assemble(project, sections, tailwind="cdn")
+    html = inline_assets(html, project.root)
     project.dist.mkdir(exist_ok=True)
     out = project.dist / "deck.html"
     out.write_text(html, encoding="utf-8")
