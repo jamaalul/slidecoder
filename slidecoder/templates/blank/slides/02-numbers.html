@@ -2,15 +2,20 @@
 title: Numbers
 notes: Pause on the latency number.
 stats:
-- { value: "32", label: "Languages" }
-- { value: "<300ms", label: "Latency" } - { value: "1M+" , label: "Users" } --- {% extends "layouts/slide.html" %} {%
-    block content %} <h2 class="font-light text-5xl tracking-tight">By the numbers</h2>
-    <div class="gap-6 grid grid-cols-3 mt-12">
-        {% for s in stats %}
-        <div class="bg-black/5 p-8 rounded-card">
-            <p class="font-light text-6xl">{{ s.value }}</p>
-            <p class="mt-3 text-muted">{{ s.label }}</p>
-        </div>
-        {% endfor %}
-    </div>
-    {% endblock %}
+  - { value: "32", label: "Languages" }
+  - { value: "<300ms", label: "Latency" }
+  - { value: "1M+", label: "Users" }
+---
+{% extends "layouts/slide.html" %}
+
+{% block content %}
+<h2 class="font-light text-5xl tracking-tight">By the numbers</h2>
+<div class="gap-6 grid grid-cols-3 mt-12">
+  {% for s in stats %}
+  <div class="bg-black/5 p-8 rounded-card">
+    <p class="font-light text-6xl">{{ s.value }}</p>
+    <p class="mt-3 text-muted">{{ s.label }}</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
