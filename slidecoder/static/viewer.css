@@ -44,3 +44,37 @@ html, body {
 body.sc-export #sc-stage { display: block; }
 body.sc-export #sc-deck { position: absolute; left: 0; top: 0; transform: none; }
 body.sc-export .sc-chrome { display: none !important; }
+
+#sc-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  overflow: auto;
+  padding: 32px;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fill, 320px);
+  justify-content: center;
+  align-content: start;
+  background: rgba(17, 17, 17, 0.96);
+}
+body.sc-grid #sc-grid { display: grid; }
+.sc-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: 2px solid transparent;
+  background: #fff;
+}
+.sc-thumb:hover { outline-color: #777; }
+.sc-thumb.current { outline-color: #fff; }
+
+body.sc-guides .sc-slide { outline: 1px dashed rgba(255, 71, 4, 0.8); outline-offset: -1px; }
+body.sc-guides .sc-slide::after {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border: 1px dashed rgba(4, 71, 255, 0.55);
+  pointer-events: none;
+}

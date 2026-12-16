@@ -33,6 +33,31 @@
     return Number.isFinite(n) ? n - 1 : 0;
   }
 
+  const grid = document.getElementById("sc-grid");
+  const THUMB_W = 320;
+
+  function openGrid() {
+    grid.innerHTML = "";
+    slides.forEach((slide, i) => {
+      const thumb = document.createElement("div");
+      thumb.className = "sc-thumb" + (i === current ? " current" : "");
+      thumb.style.width = THUMB_W + "px";
+      thumb.style.height = Math.round(THUMB_W * H / W) + "px";
+      const clone = slide.cloneNode(true);
+      clone.classList.add("active");
+      clone.style.cssText = "inset:auto;top:0;left:0;width:" + W + "px;height:" + H +
+        "px;transform-origin:0 0;transform:scale(" + (THUMB_W / W) + ")";
+      thumb.appendChild(clone);
+      thumb.addEventListener("click", () => { closeGrid(); show(i); });
+      grid.appendChild(thumb);
+    });
+    document.body.classList.add("sc-grid");
+  }
+  function closeGrid() { document.body.classList.remove("sc-grid"); }
+  function toggleGrid() {
+    if (document.body.classList.contains("sc-grid")) closeGrid(); else openGrid();
+  }
+
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     switch (e.key) {
@@ -42,6 +67,9 @@
         e.preventDefault(); show(current - 1); break;
       case "Home": show(0); break;
       case "End": show(slides.length - 1); break;
+      case "g": toggleGrid(); break;
+      case "m": document.body.classList.toggle("sc-guides"); break;
+      case "Escape": closeGrid(); break;
     }
   });
   window.addEventListener("resize", fit);
