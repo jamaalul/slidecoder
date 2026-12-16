@@ -1,6 +1,98 @@
+from __future__ import annotations
+
+import argparse
+import sys
+
 from . import __version__
+from .errors import SlidecoderError
 
 
-def main() -> int:
-    print(f"slidecoder {__version__}")
-    return 0
+def _todo(name: str) -> int:
+    print(f"'{name}' is not implemented yet.")
+    return 1
+
+
+# --- command handlers ----------
+
+def cmd_init(args) -> int:
+    return _todo("init")
+
+
+def cmd_dev(args) -> int:
+    return _todo("dev")
+
+
+def cmd_build(args) -> int:
+    return _todo("build")
+
+
+def cmd_export(args) -> int:
+    return _todo("export")
+
+
+def cmd_check(args) -> int:
+    return _todo("check")
+
+
+def cmd_fonts_add(args) -> int:
+    return _todo("fonts add")
+
+
+# --- parser -------------------------------------------------------------------
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="slidecoder",
+        description="Build HTML + Tailwind + Jinja slide decks and export them to PPTX.",
+    )
+    parser.add_argument("--version", action="version", version=f"slidecoder {__version__}")
+    sub = parser.add_subparsers(dest="command", metavar="<command>")
+
+    p = sub.add_parser("init", help="create a new slide project")
+    p.add_argument("name", help="folder to create (use . for the current folder)")
+    p.add_argument("--template", default="blank", help="blank or elevenlabs (default: blank)")
+    p.set_defaults(func=cmd_init)
+
+    p = sub.add_parser("dev", help="live-reloading preview server")
+    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--no-open", action="store_true", help="do not open the browser")
+    p.set_defaults(func=cmd_dev)
+
+    p = sub.add_parser("build", help="build dist/deck.html (single self-contained file)")
+    p.add_argument("--no-freeze", action="store_true", help="keep the Tailwind CDN script (faster, needs internet)")
+    p.set_defaults(func=cmd_build)
+
+    p = sub.add_parser("export", help="build, then export dist/deck.pptx")
+    p.add_argument("-o", "--output", help="output .pptx path (default: dist/deck.pptx)")
+    p.add_argument("--slides", help="subset of slides, e.g. 2-4 or 1,3,5")
+    p.add_argument("--png-dir", help="also keep the slide PNGs in this folder")
+    p.set_defaults(func=cmd_export)
+
+    p = sub.add_parser("check", help="find problems before exporting")
+    p.set_defaults(func=cmd_check)
+
+    p = sub.add_parser("fonts", help="manage local fonts")
+    fonts_sub = p.add_subparsers(dest="fonts_command", metavar="<action>", required=True)
+    add = fonts_sub.add_parser("add", help="download a Google Font for offline use")
+    add.add_argument("family", help='e.g. "Inter"')
+    add.add_argument("--weights", default="400", help="comma-separated, e.g. 300,400,500")
+    add.set_defaults(func=cmd_fonts_add)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 0
+    try:
+        return args.func(args) or 0
+    except SlidecoderError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
