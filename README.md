@@ -1,57 +1,117 @@
+<div align="center">
+
 # slidecoder
 
-Build slide decks with HTML, Tailwind CSS v4 and Jinja, preview them live, and export them to PPTX.
-Each PPTX slide is a static, pixel-exact image of the HTML slide (not editable).
+**Build slide decks with HTML, Tailwind CSS v4, and Jinja — preview live and export pixel-exact PPTX.**
 
-## Install
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Tailwind CSS v4](https://img.shields.io/badge/tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)
+![Playwright](https://img.shields.io/badge/playwright-chromium-2EAD33?logo=playwright&logoColor=white)
+![PPTX Export](https://img.shields.io/badge/export-PPTX-D24726)
 
+</div>
+
+---
+
+```text
+   ███████╗██╗     ██╗██████╗ ███████╗
+   ██╔════╝██║     ██║██╔══██╗██╔════╝
+   ███████╗██║     ██║██║  ██║█████╗
+   ╚════██║██║     ██║██║  ██║██╔══╝
+   ███████║███████╗██║██████╔╝███████╗
+   ╚══════╝╚══════╝╚═╝╚═════╝ ╚══════╝
+          ██████╗ ██████╗ ██████╗ ███████╗██████╗
+         ██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔══██╗
+         ██║     ██║   ██║██║  ██║█████╗  ██████╔╝
+         ██║     ██║   ██║██║  ██║██╔══╝  ██╔══██╗
+         ╚██████╗╚██████╔╝██████╔╝███████╗██║  ██║
+          ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝
 ```
+
+## Features
+
+- **Web-native authoring** — Write slides in HTML with Tailwind CSS v4 utilities, Jinja layouts/macros, and YAML front matter.
+- **Live-reloading dev server** — Instant browser reload on save, slide overview grid, and layout guides.
+- **Offline-ready builds** — Uses Tailwind CDN during editing and freezes compiled CSS into a single self-contained `dist/deck.html`.
+- **Pre-export linting** — `slidecoder check` catches missing assets, failed fonts, missing slide titles, and content overflowing the canvas.
+- **Pixel-exact PPTX export** — Captures each slide via headless Chromium into `dist/deck.pptx` (with speaker notes preserved).
+
+> [!NOTE]
+> Each exported PPTX slide is a static, pixel-exact image of the rendered HTML slide (not editable PowerPoint shapes).
+
+---
+
+## Installation
+
+Requires **Python 3.10+** and Chromium via Playwright.
+
+```bash
 python -m venv .venv
+```
+
+Activate the virtual environment:
+
+```powershell
+# Windows (PowerShell)
 .venv\Scripts\Activate.ps1
+```
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+Install `slidecoder` and Playwright's Chromium browser:
+
+```bash
 pip install -e .
 playwright install chromium
 ```
 
-## Quick start
+---
 
-```
+## Quick Start
+
+```bash
 slidecoder init my-deck
 cd my-deck
+
+# Optional: download a Google Font for offline use
 slidecoder fonts add Inter --weights 300,400,500
-slidecoder dev          # live preview at http://127.0.0.1:8000/
-slidecoder check        # find problems
-slidecoder export       # dist/deck.pptx (also builds dist/deck.html)
+
+# Start the live-reloading preview server (http://127.0.0.1:8000/)
+slidecoder dev
+
+# Lint slides before exporting
+slidecoder check
+
+# Build dist/deck.html and export dist/deck.pptx
+slidecoder export
 ```
 
-## Commands
+---
 
-| Command | What it does |
+## CLI Reference
+
+| Command | Description |
 |---|---|
-| `init <name> [--template blank\|elevenlabs]` | Scaffold a project |
-| `dev [--port N] [--no-open]` | Live-reloading preview |
-| `build [--no-freeze]` | Single self-contained `dist/deck.html` |
-| `export [-o FILE] [--slides 2-4] [--png-dir DIR]` | Build, then write the PPTX |
-| `check` | Missing files, failed fonts, overflowing content, missing titles |
-| `fonts add <family> --weights 300,400` | Download a Google Font for offline use |
+| `slidecoder init <name> [--template NAME]` | Scaffold a new slide project (use `.` for the current folder) |
+| `slidecoder dev [--port N] [--no-open]` | Start the live-reloading preview server (default port `8000`) |
+| `slidecoder build [--no-freeze]` | Build `dist/deck.html` as a single self-contained file |
+| `slidecoder export [-o FILE] [--slides SPEC] [--png-dir DIR]` | Build and export `dist/deck.pptx` (e.g. `--slides 2-4` or `1,3,5`) |
+| `slidecoder check` | Check for missing files, failed fonts, overflowing elements, and missing titles |
+| `slidecoder fonts add <family> [--weights LIST]` | Download Google Font `.woff2` files into `theme/fonts/` and update `theme/fonts.css` |
 
-## Project layout
+---
 
-```
-deck.config.json   title, canvas size, export scale, pinned Tailwind version
-theme/             tokens.css (@theme), base.css, fonts.css, fonts/
-components/        Jinja macros
-layouts/           parent templates
-slides/            one file per slide: YAML front matter + Jinja/HTML
-assets/            images
-dist/              generated output
-```
+## Writing Slides
 
-## Writing a slide
+Each file in `slides/` supports YAML front matter followed by Jinja/HTML:
 
 ```html
 ---
 title: Numbers
-notes: Speaker notes (go into the PPTX, not the HTML).
+notes: Speaker notes (exported into PPTX, hidden from the HTML view).
 stats:
   - { value: "32", label: "Languages" }
 ---
@@ -59,15 +119,79 @@ stats:
 {% from "components/button.html" import button %}
 
 {% block content %}
-  {% for s in stats %}<p>{{ s.value }}</p>{% endfor %}
+  {% for s in stats %}
+    <p>{{ s.value }} — {{ s.label }}</p>
+  {% endfor %}
   {% call button("filled") %}Click{% endcall %}
 {% endblock %}
 ```
 
-Preview keys: arrows (navigate), `G` (overview), `M` (guides). Add `?export=1` to the URL to see exactly what the exporter captures.
+### Preview Shortcuts
 
-## Notes
+| Key / Query | Action |
+|---|---|
+| `←` / `→` | Navigate between slides |
+| `G` | Toggle slide overview grid |
+| `M` | Toggle layout guides |
+| `?export=1` | Preview the exact viewport captured during export |
 
-- Tailwind runs from the CDN while editing; `build` freezes its CSS so the result works offline.
-- Asset paths are relative to the project root (for example `assets/images/logo.png`).
-- Close the PPTX in PowerPoint before exporting again.
+---
+
+## Project Layout
+
+```text
+my-deck/
+├── deck.config.json     # Title, canvas size, export scale, pinned Tailwind version
+├── theme/
+│   ├── tokens.css       # @theme design tokens (fonts, colors, spacing)
+│   ├── base.css         # Base slide styles
+│   ├── fonts.css        # @font-face rules (managed by `slidecoder fonts add`)
+│   └── fonts/           # Local .woff2 font files
+├── layouts/             # Parent Jinja templates (e.g. slide.html)
+├── components/          # Reusable Jinja macros (e.g. button.html)
+├── slides/              # One file per slide (YAML front matter + Jinja/HTML)
+├── assets/
+│   └── images/          # Local images (referenced as assets/images/...)
+└── dist/                # Generated deck.html and deck.pptx
+```
+
+---
+
+## Configuration
+
+`deck.config.json` controls canvas dimensions, export resolution, theme stylesheets, and the pinned Tailwind CSS v4 version:
+
+```json
+{
+  "title": "My Deck",
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "export": {
+    "scale": 2
+  },
+  "tailwind_version": "4.1.2",
+  "theme": [
+    "theme/fonts.css",
+    "theme/tokens.css",
+    "theme/base.css"
+  ],
+  "slides": []
+}
+```
+
+- **Asset paths** in slides are relative to the project root (for example `assets/images/logo.png`).
+- **Tailwind version**: pin an exact `X.Y.Z` version in `deck.config.json` so builds remain reproducible.
+- **PowerPoint file lock**: close `dist/deck.pptx` in PowerPoint before running `slidecoder export` again.
+
+---
+
+## Development
+
+Install development dependencies and run the test suite:
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
