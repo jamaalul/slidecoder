@@ -40,7 +40,12 @@ def cmd_build(args) -> int:
 
 
 def cmd_export(args) -> int:
-    return _todo("export")
+    from .config import load_project
+    from .export import export_project
+
+    folder = export_project(load_project(), png_dir=args.png_dir, slides_spec=args.slides)
+    print(f"Wrote PNGs to {folder}")
+    return 0
 
 
 def cmd_check(args) -> int:
