@@ -8,7 +8,18 @@ from .config import Project
 STATIC = Path(__file__).parent / "static"
 CDN = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@{version}"
 
-LIVE_RELOAD = ""  # filled in by step 19
+LIVE_RELOAD = """<script data-slidecoder>
+(() => {
+  let version = null;
+  setInterval(async () => {
+    try {
+      const text = await (await fetch("/__sc_version", { cache: "no-store" })).text();
+      if (version === null) version = text;
+      else if (text !== version) location.reload();
+    } catch (e) { /* server restarting */ }
+  }, 500);
+})();
+</script>"""
 
 
 def _static(name: str) -> str:
