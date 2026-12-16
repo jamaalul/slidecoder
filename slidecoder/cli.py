@@ -63,7 +63,18 @@ def cmd_check(args) -> int:
 
 
 def cmd_fonts_add(args) -> int:
-    return _todo("fonts add")
+    from .config import load_project
+    from .errors import FontError
+    from .fonts import add_font
+
+    try:
+        weights = [int(w) for w in args.weights.split(",") if w.strip()]
+    except ValueError:
+        raise FontError("--weights must be numbers like 300,400,500") from None
+    count = add_font(load_project(), args.family, weights)
+    print(f"Added {count} font file(s) for {args.family}.")
+    print('Make sure theme/tokens.css lists it, e.g. --font-sans: "' + args.family + '", ui-sans-serif, system-ui;')
+    return 0
 
 
 # --- parser -------------------------------------------------------------------
