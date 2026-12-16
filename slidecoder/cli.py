@@ -59,7 +59,10 @@ def cmd_export(args) -> int:
 
 
 def cmd_check(args) -> int:
-    return _todo("check")
+    from .check import check_project
+    from .config import load_project
+
+    return check_project(load_project())
 
 
 def cmd_fonts_add(args) -> int:
