@@ -5,6 +5,7 @@ import http.server
 import webbrowser
 from pathlib import Path
 
+from . import ui
 from .assemble import LIVE_RELOAD
 from .build import render_page
 from .config import CONFIG_NAME, load_project
@@ -92,7 +93,9 @@ def serve(root: Path, port: int = 8000, open_browser: bool = True) -> None:
     except OSError as exc:
         raise SlidecoderError(f"Could not start on port {port}: {exc}. Try --port 8001.") from exc
     url = f"http://127.0.0.1:{port}/"
-    print(f"Serving {root}\n  {url}\nPress Ctrl+C to stop.")
+    ui.ok(f"Serving {root}")
+    print(f"   {ui.cyan(url)}")
+    ui.hint("Press Ctrl+C to stop.")
     if open_browser:
         webbrowser.open(url)
     try:

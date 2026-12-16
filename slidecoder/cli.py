@@ -3,7 +3,9 @@ from __future__ import annotations
 import argparse
 import sys
 
-from . import __version__
+from pathlib import Path
+
+from . import __version__, ui
 from .errors import SlidecoderError
 
 
@@ -14,15 +16,33 @@ def _todo(name: str) -> int:
 
 # --- command handlers ----------
 
+def _created_files(dest: Path) -> list[str]:
+    files = [p.relative_to(dest).as_posix() for p in dest.rglob("*") if p.is_file()]
+    priority = {"deck.config.json": 0}
+    return sorted(files, key=lambda name: (priority.get(name, 1), name))
+
+
 def cmd_init(args) -> int:
     from .scaffold import init_project
 
     dest = init_project(args.name, args.template)
-    print(f"Created {dest}")
-    print("Next:")
+    ui.print_banner(__version__)
+    cmd = f"slidecoder init {args.name}"
+    if args.template != "blank":
+        cmd += f" --template {args.template}"
+    ui.command_line(cmd)
+    for rel in _created_files(dest):
+        ui.ok(rel)
+
+    steps: list[tuple[str, str]] = []
     if args.name != ".":
-        print(f"  cd {args.name}")
-    print("  slidecoder dev")
+        steps.append((f"cd {args.name}", ""))
+    steps.extend([
+        ("slidecoder dev", "edit with live reload"),
+        ("slidecoder check", "lint before export"),
+        ("slidecoder export", "render to PPTX"),
+    ])
+    ui.next_steps(steps)
     return 0
 
 
@@ -40,7 +60,7 @@ def cmd_build(args) -> int:
     from .config import load_project
 
     out = build_project(load_project(), freeze=not args.no_freeze)
-    print(f"Built {out}")
+    ui.ok(f"Built {out}")
     return 0
 
 
@@ -54,7 +74,9 @@ def cmd_export(args) -> int:
         png_dir=args.png_dir,
         slides_spec=args.slides,
     )
-    print(f"Wrote {out}")
+    ui.ok(f"Wrote {out}")
+    if args.png_dir:
+        ui.ok(f"Saved PNGs to {args.png_dir}")
     return 0
 
 
@@ -75,8 +97,8 @@ def cmd_fonts_add(args) -> int:
     except ValueError:
         raise FontError("--weights must be numbers like 300,400,500") from None
     count = add_font(load_project(), args.family, weights)
-    print(f"Added {count} font file(s) for {args.family}.")
-    print('Make sure theme/tokens.css lists it, e.g. --font-sans: "' + args.family + '", ui-sans-serif, system-ui;')
+    ui.ok(f"Added {count} font file(s) for {args.family}")
+    ui.hint('Make sure theme/tokens.css lists it, e.g. --font-sans: "' + args.family + '", ui-sans-serif, system-ui;')
     return 0
 
 
@@ -132,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args) or 0
     except SlidecoderError as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        ui.fatal(str(exc))
         return 1
 
 

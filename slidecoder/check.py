@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from . import ui
 from .assemble import assemble
 from .browser import open_page
 from .build import render_sections
@@ -62,8 +63,11 @@ def check_project(project: Project) -> int:
         tmp.unlink(missing_ok=True)
 
     if not problems:
-        print(f"[ok] {len(slides)} slide(s) checked, no problems found.")
+        ui.ok(f"{len(slides)} slide(s) checked, no problems found.")
         return 0
     for level, message in problems:
-        print(f"[{level}] {message}")
+        if level == "warn":
+            ui.warn(message)
+        else:
+            ui.err(message)
     return 1 if any(level == "error" for level, _ in problems) else 0
