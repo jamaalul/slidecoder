@@ -43,8 +43,13 @@ def cmd_export(args) -> int:
     from .config import load_project
     from .export import export_project
 
-    folder = export_project(load_project(), png_dir=args.png_dir, slides_spec=args.slides)
-    print(f"Wrote PNGs to {folder}")
+    out = export_project(
+        load_project(),
+        output=args.output,
+        png_dir=args.png_dir,
+        slides_spec=args.slides,
+    )
+    print(f"Wrote {out}")
     return 0
 
 
