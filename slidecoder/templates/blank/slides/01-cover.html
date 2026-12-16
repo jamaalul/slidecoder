@@ -1,0 +1,16 @@
+---
+title: Cover
+notes: Welcome everyone and introduce the topic.
+---
+{% extends "layouts/slide.html" %}
+{% from "components/button.html" import button %}
+
+{% block content %}
+<p class="text-muted text-sm uppercase tracking-widest">{{ deck.title }}</p>
+<h1 class="mt-6 font-light text-7xl tracking-tight">Hello, slides.</h1>
+<p class="mt-6 max-w-xl text-muted text-xl">Edit slides/01-cover.html and watch this update.</p>
+<div class="flex gap-3 mt-10">
+    {% call button("filled") %}Get started{% endcall %}
+    {% call button("outline") %}Learn more{% endcall %}
+</div>
+{% endblock %}

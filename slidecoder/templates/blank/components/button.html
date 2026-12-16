@@ -1,0 +1,6 @@
+{% macro button(variant="filled") -%}
+<span
+    class="inline-block rounded-full border border-black/10 px-6 py-2.5 text-sm font-medium {{ 'bg-ink text-paper' if variant == 'filled' else 'bg-paper text-ink' }}">
+    {{ caller() }}
+</span>
+{%- endmacro %}

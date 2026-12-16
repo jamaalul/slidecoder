@@ -1,0 +1,17 @@
+{
+    "title": "__DECK_TITLE__",
+    "canvas": {
+        "width": 1280,
+        "height": 720
+    },
+    "export": {
+        "scale": 2
+    },
+    "tailwind_version": "4",
+    "theme": [
+        "theme/fonts.css",
+        "theme/tokens.css",
+        "theme/base.css"
+    ],
+    "slides": []
+}
