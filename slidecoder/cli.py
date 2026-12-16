@@ -27,7 +27,12 @@ def cmd_init(args) -> int:
 
 
 def cmd_dev(args) -> int:
-    return _todo("dev")
+    from .config import load_project
+    from .devserver import serve
+
+    project = load_project()
+    serve(project.root, port=args.port, open_browser=not args.no_open)
+    return 0
 
 
 def cmd_build(args) -> int:

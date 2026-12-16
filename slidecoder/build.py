@@ -57,3 +57,9 @@ def build_project(project: Project, freeze: bool = True) -> Path:
     final = assemble(project, sections, tailwind="frozen", frozen_css=css)
     out.write_text(inline_assets(final, project.root), encoding="utf-8")
     return out
+
+def render_page(project: Project, *, live_reload: bool = False) -> str:
+    """The dev-server page: CDN Tailwind, assets served by URL (not inlined)."""
+    slides = load_slides(project)
+    sections = render_sections(project, slides, make_env(project))
+    return assemble(project, sections, tailwind="cdn", live_reload=live_reload)
