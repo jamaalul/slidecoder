@@ -15,7 +15,15 @@ def _todo(name: str) -> int:
 # --- command handlers ----------
 
 def cmd_init(args) -> int:
-    return _todo("init")
+    from .scaffold import init_project
+
+    dest = init_project(args.name, args.template)
+    print(f"Created {dest}")
+    print("Next:")
+    if args.name != ".":
+        print(f"  cd {args.name}")
+    print("  slidecoder dev")
+    return 0
 
 
 def cmd_dev(args) -> int:
