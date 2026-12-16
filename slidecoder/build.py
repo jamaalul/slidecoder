@@ -10,6 +10,7 @@ from .config import CONFIG_NAME, Project
 from .render import make_env, render_slide
 from .slides import Slide, load_slides
 from .inline import inline_assets
+from .freeze import freeze_tailwind
 
 
 def render_sections(project: Project, slides: list[Slide], env) -> str:
@@ -34,14 +35,25 @@ def warn_if_unpinned(project: Project) -> None:
         )
 
 
-def build_project(project: Project) -> Path:
+def build_project(project: Project, freeze: bool = True) -> Path:
     slides = load_slides(project)
     sections = render_sections(project, slides, make_env(project))
     warn_if_unpinned(project)
-
-    html = assemble(project, sections, tailwind="cdn")
-    html = inline_assets(html, project.root)
     project.dist.mkdir(exist_ok=True)
     out = project.dist / "deck.html"
-    out.write_text(html, encoding="utf-8")
+
+    cdn_html = inline_assets(assemble(project, sections, tailwind="cdn"), project.root)
+    if not freeze:
+        out.write_text(cdn_html, encoding="utf-8")
+        return out
+
+    pre = project.dist / "_pre.html"
+    pre.write_text(cdn_html, encoding="utf-8")
+    try:
+        css = freeze_tailwind(pre, project)
+    finally:
+        pre.unlink(missing_ok=True)
+
+    final = assemble(project, sections, tailwind="frozen", frozen_css=css)
+    out.write_text(inline_assets(final, project.root), encoding="utf-8")
     return out

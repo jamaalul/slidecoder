@@ -34,7 +34,7 @@ def cmd_build(args) -> int:
     from .build import build_project
     from .config import load_project
 
-    out = build_project(load_project())
+    out = build_project(load_project(), freeze=not args.no_freeze)
     print(f"Built {out}")
     return 0
 
