@@ -68,6 +68,26 @@ pip install -e .
 playwright install chromium
 ```
 
+### Use globally without activating `.venv`
+
+- **PowerShell function** (recommended on Windows — keeps `PATH` clean): add to `$PROFILE`:
+  ```powershell
+  function slidecoder { & "C:\path\to\slidecoder\.venv\Scripts\slidecoder.exe" @args }
+  ```
+- **Or install with `uv` / `pipx`**:
+  ```bash
+  uv tool install -e .
+  # or: pipx install -e .
+  ```
+- **Or add `.venv\Scripts` to your User `PATH`** (Windows PowerShell, then open a new terminal):
+  ```powershell
+  $bin = "$PWD\.venv\Scripts"
+  $old = [Environment]::GetEnvironmentVariable("Path", "User")
+  if ($old -notlike "*$bin*") {
+      [Environment]::SetEnvironmentVariable("Path", "$old;$bin", "User")
+  }
+  ```
+
 ---
 
 ## Quick Start
