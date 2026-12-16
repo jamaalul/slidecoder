@@ -1,0 +1,42 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #111;
+}
+
+#sc-stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* The deck is always canvas-sized; JS scales it to fit the window. */
+#sc-deck {
+  position: relative;
+  flex: none;
+  transform-origin: center center;
+}
+
+.sc-slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.sc-slide.active {
+  display: block;
+}
+
+.sc-ui {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  z-index: 10;
+  color: #9a9a9a;
+  font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
