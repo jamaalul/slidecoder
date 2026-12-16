@@ -31,7 +31,12 @@ def cmd_dev(args) -> int:
 
 
 def cmd_build(args) -> int:
-    return _todo("build")
+    from .build import build_project
+    from .config import load_project
+
+    out = build_project(load_project())
+    print(f"Built {out}")
+    return 0
 
 
 def cmd_export(args) -> int:

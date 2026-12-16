@@ -7,7 +7,7 @@
     "export": {
         "scale": 2
     },
-    "tailwind_version": "4",
+    "tailwind_version": "4.1.2",
     "theme": [
         "theme/fonts.css",
         "theme/tokens.css",
