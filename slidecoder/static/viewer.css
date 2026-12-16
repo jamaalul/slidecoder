@@ -40,3 +40,7 @@ html, body {
   color: #9a9a9a;
   font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+
+body.sc-export #sc-stage { display: block; }
+body.sc-export #sc-deck { position: absolute; left: 0; top: 0; transform: none; }
+body.sc-export .sc-chrome { display: none !important; }

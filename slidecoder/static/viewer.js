@@ -6,9 +6,15 @@
   const counter = document.getElementById("sc-counter");
   const W = Number(deck.dataset.width);
   const H = Number(deck.dataset.height);
+  const exportMode = new URLSearchParams(location.search).has("export");
+  document.body.classList.toggle("sc-export", exportMode);
   let current = 0;
 
-  function fit() {
+    function fit() {
+    if (exportMode) {
+      deck.style.transform = "none";
+      return;
+    }
     const scale = Math.min(window.innerWidth / W, window.innerHeight / H);
     deck.style.transform = "scale(" + scale + ")";
   }
