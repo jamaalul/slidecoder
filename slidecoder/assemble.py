@@ -1,0 +1,67 @@
+from __future__ import annotations
+
+from html import escape
+from pathlib import Path
+
+from .config import Project
+
+STATIC = Path(__file__).parent / "static"
+CDN = "https://cdn.jsdelivr.net/npm/@tailwindcss/browser@{version}"
+
+LIVE_RELOAD = ""  # filled in by step 19
+
+
+def _static(name: str) -> str:
+    return (STATIC / name).read_text(encoding="utf-8")
+
+
+def assemble(
+    project: Project,
+    sections: str,
+    *,
+    tailwind: str = "cdn",
+    frozen_css: str = "",
+    live_reload: bool = False,
+) -> str:
+    """Return a complete HTML document.
+
+    tailwind="cdn":    Tailwind browser build + your theme CSS (generates CSS in the browser)
+    tailwind="frozen": a plain <style> with CSS that was generated earlier
+    """
+    if tailwind == "cdn":
+        theme = "\n\n".join(p.read_text(encoding="utf-8") for p in project.theme_paths())
+        tailwind_block = (
+            f'<script data-tailwind-cdn src="{CDN.format(version=project.tailwind_version)}"></script>\n'
+            f'<style type="text/tailwindcss">\n{theme}\n</style>'
+        )
+    else:
+        tailwind_block = f"<style data-slidecoder data-frozen>\n{frozen_css}\n</style>"
+
+    reload_tag = LIVE_RELOAD if live_reload else ""
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(project.title)}</title>
+<style data-slidecoder>
+{_static("viewer.css")}
+</style>
+{tailwind_block}
+</head>
+<body>
+<div id="sc-stage">
+<div id="sc-deck" data-width="{project.width}" data-height="{project.height}" style="width:{project.width}px;height:{project.height}px">
+{sections}
+</div>
+</div>
+<div id="sc-counter" class="sc-ui sc-chrome"></div>
+<div id="sc-grid" class="sc-chrome"></div>
+<script data-slidecoder>
+{_static("viewer.js")}
+</script>
+{reload_tag}
+</body>
+</html>
+"""
