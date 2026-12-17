@@ -1,6 +1,13 @@
 <div align="center">
 
-# slidecoder
+```text
+   ███████╗██╗     ██╗██████╗ ███████╗   ██████╗ ██████╗ ██████╗ ███████╗██████╗
+   ██╔════╝██║     ██║██╔══██╗██╔════╝  ██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔══██╗
+   ███████╗██║     ██║██║  ██║█████╗    ██║     ██║   ██║██║  ██║█████╗  ██████╔╝
+   ╚════██║██║     ██║██║  ██║██╔══╝    ██║     ██║   ██║██║  ██║██╔══╝  ██╔══██╗
+   ███████║███████╗██║██████╔╝███████╗  ╚██████╗╚██████╔╝██████╔╝███████╗██║  ██║
+   ╚══════╝╚══════╝╚═╝╚═════╝ ╚══════╝    ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝
+```
 
 **Build slide decks with HTML, Tailwind CSS v4, and Jinja — preview live and export pixel-exact PPTX.**
 
@@ -13,20 +20,15 @@
 
 ---
 
-```text
-   ███████╗██╗     ██╗██████╗ ███████╗
-   ██╔════╝██║     ██║██╔══██╗██╔════╝
-   ███████╗██║     ██║██║  ██║█████╗
-   ╚════██║██║     ██║██║  ██║██╔══╝
-   ███████║███████╗██║██████╔╝███████╗
-   ╚══════╝╚══════╝╚═╝╚═════╝ ╚══════╝
-          ██████╗ ██████╗ ██████╗ ███████╗██████╗
-         ██╔════╝██╔═══██╗██╔══██╗██╔════╝██╔══██╗
-         ██║     ██║   ██║██║  ██║█████╗  ██████╔╝
-         ██║     ██║   ██║██║  ██║██╔══╝  ██╔══██╗
-         ╚██████╗╚██████╔╝██████╔╝███████╗██║  ██║
-          ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝
-```
+**Ever asked an AI to make you a PowerPoint and got pure slop back?** Overlapping text, boxes drifting off the slide, a layout that looks like it was arranged in the dark.
+
+It's not entirely the AI's fault. Models have seen mountains of HTML and CSS, but far less hand-built PowerPoint code. And PowerPoint shapes are mostly placed by exact coordinates, so the AI has to guess where everything goes without seeing the result.
+
+HTML has grid and flexbox. The AI describes *how* things should be arranged, and the browser does the math.
+
+**So let your AI write what it's good at.** Build slides in HTML, preview them live, catch overflow with `slidecoder check`, and export a PPTX that looks just like your browser.
+
+---
 
 ## Features
 
@@ -46,6 +48,8 @@
 Requires **Python 3.10+** and Chromium via Playwright.
 
 ```bash
+git clone https://github.com/jamaalul/slidecoder
+cd slidecoder
 python -m venv .venv
 ```
 
