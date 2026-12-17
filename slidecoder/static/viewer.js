@@ -4,11 +4,13 @@
   const deck = document.getElementById("sc-deck");
   const slides = Array.from(deck.querySelectorAll(".sc-slide"));
   const counter = document.getElementById("sc-counter");
+  const fsBtn = document.getElementById("sc-fs");
   const W = Number(deck.dataset.width);
   const H = Number(deck.dataset.height);
   const exportMode = new URLSearchParams(location.search).has("export");
   document.body.classList.toggle("sc-export", exportMode);
   let current = 0;
+  let idleTimer = null;
 
     function fit() {
     if (exportMode) {
@@ -58,8 +60,55 @@
     if (document.body.classList.contains("sc-grid")) closeGrid(); else openGrid();
   }
 
+  function isFullscreen() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+
+  function scheduleIdle() {
+    clearTimeout(idleTimer);
+    document.body.classList.remove("sc-idle");
+    if (document.body.classList.contains("sc-present")) {
+      idleTimer = setTimeout(() => document.body.classList.add("sc-idle"), 2000);
+    }
+  }
+
+  function syncFullscreen() {
+    const active = isFullscreen();
+    document.body.classList.toggle("sc-present", active);
+    if (active) {
+      closeGrid();
+      scheduleIdle();
+    } else {
+      clearTimeout(idleTimer);
+      document.body.classList.remove("sc-idle");
+    }
+    fit();
+  }
+
+  function toggleFullscreen() {
+    if (exportMode) return;
+    if (isFullscreen()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+    } else {
+      const root = document.documentElement;
+      const req = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (req) Promise.resolve(req.call(root)).catch(() => {});
+    }
+  }
+
+  if (fsBtn) {
+    fsBtn.addEventListener("click", toggleFullscreen);
+  }
+  document.addEventListener("fullscreenchange", syncFullscreen);
+  document.addEventListener("webkitfullscreenchange", syncFullscreen);
+  document.addEventListener("mousemove", () => {
+    if (document.body.classList.contains("sc-present")) scheduleIdle();
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable)) return;
     switch (e.key) {
       case "ArrowRight": case "PageDown": case " ":
         e.preventDefault(); show(current + 1); break;
@@ -67,8 +116,10 @@
         e.preventDefault(); show(current - 1); break;
       case "Home": show(0); break;
       case "End": show(slides.length - 1); break;
-      case "g": toggleGrid(); break;
-      case "m": document.body.classList.toggle("sc-guides"); break;
+      case "f": case "F":
+        e.preventDefault(); toggleFullscreen(); break;
+      case "g": case "G": toggleGrid(); break;
+      case "m": case "M": document.body.classList.toggle("sc-guides"); break;
       case "Escape": closeGrid(); break;
     }
   });
@@ -102,5 +153,5 @@
   }
   waitUntilReady();
 
-  window.__sc = { show: show, count: slides.length };
+  window.__sc = { show: show, count: slides.length, toggleFullscreen: toggleFullscreen };
 })();

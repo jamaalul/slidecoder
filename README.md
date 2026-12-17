@@ -155,6 +155,7 @@ stats:
 | Key / Query | Action |
 |---|---|
 | `←` / `→` | Navigate between slides |
+| `F` | Toggle fullscreen presentation mode |
 | `G` | Toggle slide overview grid |
 | `M` | Toggle layout guides |
 | `?export=1` | Preview the exact viewport captured during export |

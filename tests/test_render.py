@@ -39,3 +39,14 @@ def test_blank_template_renders(tmp_path):
     env = make_env(project)
     for slide in load_slides(project):
         assert render_slide(env, slide, project).strip()
+
+
+def test_assembled_html_includes_fullscreen_mode(make_project):
+    from slidecoder.assemble import assemble
+
+    root = make_project()
+    project = load_project(root)
+    html = assemble(project, '<section class="sc-slide">hi</section>', tailwind="frozen")
+    assert 'id="sc-fs"' in html
+    assert "toggleFullscreen" in html
+    assert "sc-present" in html

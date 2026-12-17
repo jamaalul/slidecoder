@@ -37,9 +37,36 @@ html, body {
   right: 16px;
   bottom: 12px;
   z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: #9a9a9a;
   font: 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  transition: opacity 0.25s ease;
 }
+
+#sc-fs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.75;
+  transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+#sc-fs:hover {
+  opacity: 1;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body.sc-present { background: #000; }
+body.sc-present.sc-idle { cursor: none; }
+body.sc-present.sc-idle .sc-ui { opacity: 0; pointer-events: none; }
 
 body.sc-export #sc-stage { display: block; }
 body.sc-export #sc-deck { position: absolute; left: 0; top: 0; transform: none; }
